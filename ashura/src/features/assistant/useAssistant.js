@@ -11,6 +11,7 @@ export function useAssistant() {
   const [inCall, setInCall] = useState(false)
   const [caption, setCaption] = useState('')
   const [notice, setNotice] = useState('')
+  const [muted, setMuted] = useState(false)
   const [voiceOn, setVoiceOn] = useState(true)
   const waveRef = useRef(null)
   const r = useRef({ ...createFaceState(), run: 0, call: false, voiceOn: true, session: String(Date.now()) + Math.random().toString(36).slice(2) }).current
@@ -25,9 +26,9 @@ export function useAssistant() {
 
   const say = async (text, audioUrl) => {
     const run = r.run
-    if (r.voiceOn || r.call) {
+    if (r.voiceOn) {
       go('speaking')
-      const ok = await speak(text, r.t('vl'), audioUrl, () => run === r.run)
+      const ok = await speak(text, r.t('vl'), audioUrl, () => run === r.run, (on) => setNotice(on ? 'voiceLoading' : ''))
       if (run !== r.run) return
       if (!ok) setNotice('noVoice')
     }
@@ -51,6 +52,7 @@ export function useAssistant() {
 
   const listen = () => {
     if (!Recognition) { setNotice('noStt'); return endCall(true) }
+    if (r.muted) return go('idle')
     const run = r.run
     const rec = (r.rec = new Recognition())
     let final = '', failed = ''
@@ -71,7 +73,7 @@ export function useAssistant() {
   }
 
   function endCall(keepNotice) {
-    r.call = false; setInCall(false); setCaption(''); halt()
+    r.call = false; r.muted = false; setMuted(false); setInCall(false); setCaption(''); halt()
     if (keepNotice !== true) setNotice('')
   }
   const startCall = () => {
@@ -80,10 +82,15 @@ export function useAssistant() {
     const hello = r.t('greet').replace('{name}', r.name ?? '')
     setCaption(hello); say(hello)
   }
-  const toggleVoice = () => { r.voiceOn = !r.voiceOn; setVoiceOn(r.voiceOn); if (!r.voiceOn && !r.call) halt() }
+  const toggleVoice = () => { r.voiceOn = !r.voiceOn; setVoiceOn(r.voiceOn); if (!r.voiceOn) stopSpeaking() }
+  const toggleMic = () => {
+    r.muted = !r.muted; setMuted(r.muted)
+    if (r.muted && r.listening) { r.rec.onend = null; r.rec.abort(); go('idle') }
+    else if (!r.muted && r.call && !r.listening && !r.thinking && !r.speaking) listen()
+  }
 
   useEffect(() => { endCall(); setMsgs([{ k: 'greet' }]) }, [lang])
   useEffect(() => () => { r.call = false; halt() }, [])
 
-  return { msgs, phase, inCall, caption, notice, voiceOn, ask, startCall, endCall, toggleVoice, waveRef, setName: (n) => { r.name = n } }
+  return { muted, toggleMic, msgs, phase, inCall, caption, notice, voiceOn, ask, startCall, endCall, toggleVoice, waveRef, setName: (n) => { r.name = n } }
 }

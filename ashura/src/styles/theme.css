@@ -1,0 +1,21 @@
+body{font-family:"IBM Plex Sans Arabic","PingFang SC","Microsoft YaHei",sans-serif}
+:root{--base-color:var(--line);--highlight-color:var(--card)}
+.react-loading-skeleton{--base-color:var(--line);--highlight-color:var(--card)}
+.card{border-radius:10px}.hero{border-radius:14px}.hero.slim{min-height:130px}
+.hero-text{flex:1;min-width:220px}
+.gap{margin-top:16px}h3{font-size:15px;margin:0 0 6px}h1{font-size:28px}
+.btn,.pill{display:inline-flex;align-items:center;gap:7px}.btn:disabled{opacity:.6}
+.stats{display:grid}.stats>div+div{border-inline-start:1px solid var(--line);padding-inline-start:16px}
+.act>svg{color:var(--mut);flex:none}
+.more{padding:0}.dot.off{background:var(--red)}
+
+aside .card{position:sticky;top:12px;height:640px;min-height:0}
+@media(max-width:900px){aside .card{position:static;height:600px}}
+aside .msgs{max-height:none;min-height:0}aside .pane{min-height:0}
+.icon{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.inp button{display:grid;place-items:center;min-width:44px}
+.vc{flex:none}.cap{flex:1;min-height:60px;overflow:auto;font-size:13px;line-height:1.6}
+.ctl{align-items:flex-start;gap:22px;padding-top:4px}
+.ctl button{min-width:72px}.ctl b{width:52px;height:52px;border:1px solid var(--line)}
+.ctl [aria-pressed="true"] b{background:var(--ink);color:var(--card)}
+.col{min-width:0}.notice.wide{margin:0 0 12px}.notice button{text-decoration:underline;font-weight:700}

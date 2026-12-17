@@ -1,4 +1,1 @@
-{"name":"ashura-portal","private":true,"type":"module",
-"scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},
-"dependencies":{"react":"^18.3.1","react-dom":"^18.3.1","react-router-dom":"^6.28.0"},
-"devDependencies":{"vite":"^5.4.11","@vitejs/plugin-react":"^4.3.4"}}
+{"name":"ashura-portal","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},"dependencies":{"@diffusionstudio/vits-web":"1.0.3","@fontsource/ibm-plex-sans-arabic":"^5.3.1","@tanstack/react-query":"^5.108.8","lucide-react":"^1.94.0","onnxruntime-web":"1.18.0","react":"^18.3.1","react-dom":"^18.3.1","react-loading-skeleton":"^3.5.0","react-router-dom":"^6.28.0","sonner":"^2.0.8"},"devDependencies":{"@vitejs/plugin-react":"^4.3.4","vite":"^5.4.11"}}

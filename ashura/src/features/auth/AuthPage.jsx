@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useI18n } from '../../i18n/index.jsx'
 import { useAuth } from './AuthContext.jsx'
 import LanguageMenu from '../../i18n/LanguageMenu.jsx'
+import Logo from '../../components/Logo.jsx'
 import Face from '../assistant/Face.jsx'
 import { useFaceAnimation, createFaceState, MOODS } from '../assistant/useFaceAnimation.js'
 
@@ -50,7 +51,7 @@ export default function AuthPage({ mode }) {
   return (
     <div className="auth">
       <div className="auth-side">
-        <div className="logo"><i>◠</i>ashura</div>
+        <Logo />
         <div className="stage">
           <svg className="orbit" viewBox="0 0 210 210"><circle cx="105" cy="105" r="100" fill="none" stroke="#2a7d68" strokeDasharray="3 7" /><circle cx="105" cy="5" r="4" fill="#6ee7b7" /></svg>
           <Face style={{ position: 'absolute', inset: 18 }} />

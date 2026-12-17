@@ -13,7 +13,7 @@ export async function post(path, body) {
 }
 
 export async function get(path) {
-  const res = await fetch(API + path, { credentials: 'include' })
+  const res = await fetch(API + path, { credentials: 'include', signal: AbortSignal.timeout(8000) })
   if (!res.ok) throw new Error(res.status)
   return res.json()
 }

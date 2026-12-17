@@ -1,3 +1,4 @@
+import { arabicSpeech } from './arabicVoice.js'
 import { API } from '../../services/http.js'
 
 export const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -24,9 +25,9 @@ const play = (src) => new Promise((done) => {
   audio.play().catch(() => done(false))
 })
 
-// الأولوية: صوت السيرفر، ثم صوت الجهاز، ثم /agent/tts. ترجع false إذا ماكو صوت
-export async function speak(text, locale, audioUrl, alive) {
-  if (audioUrl) return play(audioUrl)
+// الأولوية: audioUrl، صوت الجهاز، /agent/tts، ثم الصوت العربي بالمتصفح
+export async function speak(text, locale, audioUrl, alive, onLoading) {
+  if (audioUrl && await play(audioUrl)) return true
   const list = await voices()
   if (!alive()) return true
   const norm = (s) => s.replace('_', '-').toLowerCase()
@@ -38,13 +39,26 @@ export async function speak(text, locale, audioUrl, alive) {
     u.onend = () => done(true); u.onerror = () => done(false)
     speechSynthesis.speak(u)
   })
-  if (!API) return false
-  try {
-    const res = await fetch(API + '/agent/tts', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: locale, text }) })
-    if (!res.ok || !alive()) return !alive()
-    const url = URL.createObjectURL(await res.blob())
+  const playBlob = async (blob) => {
+    if (!alive()) return true
+    const url = URL.createObjectURL(blob)
     const ok = await play(url)
     URL.revokeObjectURL(url)
     return ok
-  } catch { return false }
+  }
+  if (API) {
+    try {
+      const res = await fetch(API + '/agent/tts', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: locale, text }) })
+      if (res.ok) return playBlob(await res.blob())
+    } catch { /* نجرب صوت المتصفح */ }
+  }
+  if (!locale.startsWith('ar') || !alive()) return !alive()
+  try {
+    onLoading(true)
+    const blob = await arabicSpeech(text)
+    return await playBlob(blob)
+  } catch (e) {
+    console.error(e)
+    return false
+  } finally { onLoading(false) }
 }

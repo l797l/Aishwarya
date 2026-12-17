@@ -4,7 +4,7 @@
 |---|---|---|---|
 | POST | /auth/login, /auth/register | بيانات النموذج | `{ name, email }` |
 | POST | /auth/logout | `{}` | 204 |
-| GET | /portal/overview | | نفس شكل `src/services/mock.js` |
+| GET | /portal/overview?lang=ar | | `{ account, plan, bill, internet, devices, activity, invoices, faq }` بنفس شكل `src/services/mock.js` |
 | POST | /internet/speed-test | `{}` | `{ down, up, ping }` |
 | POST | /billing/pay, /router/restart | `{}` | 204 |
 | POST | /agent/chat | `{ lang, text, sessionId }` | `{ reply, audioUrl? }` |
