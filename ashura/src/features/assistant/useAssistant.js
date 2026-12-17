@@ -35,7 +35,7 @@ export function useAssistant() {
     r.call ? listen() : go('idle')
   }
 
-  const ask = async (text) => {
+  const ask = async (text, spoken = false) => {
     halt()
     const run = r.run
     setNotice(''); setMsgs((m) => [...m, { text, user: true }]); go('thinking')
@@ -43,7 +43,8 @@ export function useAssistant() {
       const { reply, audioUrl } = await askAgent({ lang: r.lang, text, sessionId: r.session, demoReply: r.t('demoReply') })
       if (run !== r.run) return
       setMsgs((m) => [...m, { text: reply }]); setCaption(reply)
-      await say(reply, audioUrl)
+      if (spoken) await say(reply, audioUrl)
+      else r.call ? listen() : go('idle')
     } catch {
       if (run !== r.run) return
       setNotice('eServer'); r.call ? endCall() : go('idle')
@@ -66,7 +67,7 @@ export function useAssistant() {
     rec.onend = () => {
       if (run !== r.run || !r.call) return
       if (failed) { setNotice(failed === 'not-allowed' ? 'noMic' : 'eServer'); endCall(true) }
-      else if (final) ask(final)
+      else if (final) ask(final, true)
       else listen()
     }
     rec.start(); go('listening')

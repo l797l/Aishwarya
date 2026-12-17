@@ -19,3 +19,7 @@ aside .msgs{max-height:none;min-height:0}aside .pane{min-height:0}
 .ctl button{min-width:72px}.ctl b{width:52px;height:52px;border:1px solid var(--line)}
 .ctl [aria-pressed="true"] b{background:var(--ink);color:var(--card)}
 .col{min-width:0}.notice.wide{margin:0 0 12px}.notice button{text-decoration:underline;font-weight:700}
+.scroll{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+aside .msgs{overflow-y:auto;overscroll-behavior:contain;padding-inline-end:6px;scrollbar-width:thin;scrollbar-color:var(--mut) transparent}
+.msgs>.m{flex-shrink:0;overflow-wrap:anywhere;white-space:pre-wrap;align-self:flex-start}.msgs>.m.u{align-self:flex-end}
+.down{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--g);color:#fff;box-shadow:0 4px 12px #0004}
