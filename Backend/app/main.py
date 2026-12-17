@@ -1,4 +1,5 @@
 
+import logging
 import urllib.parse
 
 from fastapi import (
@@ -14,6 +15,11 @@ from app.services.speech_to_text import transcribe_audio
 from app.services.groq_service import get_ai_response
 from app.services.text_to_speech import generate_speech
 
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+MAX_AUDIO_SIZE = 25 * 1024 * 1024
 
 app = FastAPI(
     title="Iraqi Voice Call Center",
@@ -34,21 +40,30 @@ async def home():
 async def voice_chat(audio: UploadFile = File(...)):
 
     try:
-        # 1. Check audio
-        if audio.size and audio.size > 25 * 1024 * 1024:
-            raise HTTPException(
-                status_code=413,
-                detail="Audio file is too large"
-            )
-
+        # 1. Validate audio content type
         if not audio.content_type or not audio.content_type.startswith("audio/"):
             raise HTTPException(
                 status_code=400,
                 detail="Please upload an audio file"
             )
 
-        # 2. Speech To Text
-        user_text = await transcribe_audio(audio)
+        # 2. Read and validate file size
+        audio_bytes = await audio.read()
+
+        if not audio_bytes:
+            raise HTTPException(
+                status_code=400,
+                detail="Audio file is empty"
+            )
+
+        if len(audio_bytes) > MAX_AUDIO_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail="Audio file is too large"
+            )
+
+        # 3. Speech To Text
+        user_text = await transcribe_audio(audio_bytes)
 
         if not user_text or not user_text.strip():
             raise HTTPException(
@@ -56,7 +71,7 @@ async def voice_chat(audio: UploadFile = File(...)):
                 detail="No speech detected"
             )
 
-        # 3. AI Agent
+        # 4. AI Agent
         answer = await get_ai_response([
             {
                 "role": "user",
@@ -64,25 +79,25 @@ async def voice_chat(audio: UploadFile = File(...)):
             }
         ])
 
-        if not isinstance(answer, dict):
-            raise ValueError("AI response must be a JSON object")
-
         original_response = answer.get("response")
         spoken_response = answer.get("spoken_response")
 
-        if not original_response or not spoken_response:
-            raise ValueError("AI response or spoken_response is missing")
+        if not isinstance(original_response, str) or not original_response.strip():
+            raise ValueError("Invalid AI response")
 
-        # 4. Text To Speech
-        audio_bytes = await run_in_threadpool(
+        if not isinstance(spoken_response, str) or not spoken_response.strip():
+            raise ValueError("Invalid spoken response")
+
+        # 5. Text To Speech
+        audio_result = await run_in_threadpool(
             generate_speech,
             spoken_response
         )
 
-        if not audio_bytes:
+        if not audio_result:
             raise ValueError("Generated audio is empty")
 
-        # 5. Prepare headers
+        # 6. Response headers
         headers = {
             "Content-Disposition": 'attachment; filename="reply.wav"',
             "X-User-Text": urllib.parse.quote(user_text, safe=""),
@@ -90,9 +105,9 @@ async def voice_chat(audio: UploadFile = File(...)):
             "X-AI-Spoken": urllib.parse.quote(spoken_response, safe="")
         }
 
-        # 6. Download WAV file
+        # 7. Return audio
         return Response(
-            content=audio_bytes,
+            content=audio_result,
             media_type="audio/wav",
             headers=headers
         )
@@ -100,8 +115,13 @@ async def voice_chat(audio: UploadFile = File(...)):
     except HTTPException:
         raise
 
-    except Exception as e:
+    except Exception:
+        logger.exception("Voice chat failed")
+
         raise HTTPException(
             status_code=500,
-            detail=str(e)
+            detail="An internal server error occurred"
         )
+
+    finally:
+        await audio.close()

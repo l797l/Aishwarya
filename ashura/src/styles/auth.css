@@ -1,0 +1,32 @@
+.auth{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.auth-side{background:var(--g);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;text-align:center}
+.auth-side .stage{margin:0}
+.auth-main{width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.auth form{width:100%;display:flex;flex-direction:column;gap:12px;padding:24px}
+.auth h1{font-size:26px;margin:0}
+.auth label{display:grid;gap:5px;font-weight:600}
+.field{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding-inline-end:6px}
+.field:focus-within{outline:2px solid var(--acc)}
+.field input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;padding:11px}
+.field:has([aria-invalid="true"]){border-color:var(--red)}
+.auth small{color:var(--red);font-weight:400}
+.auth .bp{margin:6px 0 0;padding:12px}.auth .bp:disabled{opacity:.6;cursor:wait}
+.auth a{color:#17794f;font-weight:700}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:800px){.auth{grid-template-columns:1fr;align-content:start}.auth-side .stage,.auth-side h2{display:none}.auth-main{padding:16px}}
+@media(prefers-reduced-motion:reduce){.orbit{animation:none!important}}
+
+.lang{position:relative}
+.lang>.pill{background:var(--g)}
+.lang-list{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:20;min-width:180px;padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0003}
+.lang-list button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:9px;text-align:start}
+.lang-list button:hover,.lang-list [aria-pressed="true"]{background:var(--mint)}
+.lang-list i{font-style:normal;font-size:11px;font-weight:700;background:var(--g);color:#fff;border-radius:6px;width:28px;text-align:center}
+.lang-list span{flex:1}
+.face .dots{display:none}.face.thinking .dots{display:block}
+.dots circle,.typing i{animation:pulse 1s infinite alternate}
+.dots circle:nth-child(2),.typing i:nth-child(2){animation-delay:.25s}
+.dots circle:nth-child(3),.typing i:nth-child(3){animation-delay:.5s}
+@keyframes pulse{from{opacity:.2}to{opacity:1}}
+.typing{display:flex;gap:4px;width:max-content}.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.notice{margin:8px 14px;padding:8px 12px;border-radius:10px;background:#fdf0d5;color:#8a5a00;font-size:12px}
