@@ -1,0 +1,125 @@
+
+import json
+import uuid
+
+import httpx
+
+from ..config import settings
+
+
+class LLMError(Exception):
+    pass
+
+
+def prepare_messages(messages: list[dict]) -> list[dict]:
+    """تهيئة رسائل OpenAI-style حتى تتوافق مع Ollama."""
+
+    prepared = []
+
+    for original in messages:
+        message = dict(original)
+
+        # Ollama لا يحتاج tool_call_id بصيغة OpenAI
+        if message.get("role") == "tool":
+            message.pop("tool_call_id", None)
+
+        # تنظيف tool_calls السابقة
+        if message.get("role") == "assistant" and message.get("tool_calls"):
+            calls = []
+
+            for original_call in message["tool_calls"]:
+                call = dict(original_call)
+                call.pop("id", None)
+
+                function = dict(call.get("function") or {})
+                arguments = function.get("arguments", {})
+
+                if isinstance(arguments, str):
+                    try:
+                        arguments = json.loads(arguments)
+                    except json.JSONDecodeError:
+                        arguments = {}
+
+                function["arguments"] = arguments
+                call["function"] = function
+                calls.append(call)
+
+            message["tool_calls"] = calls
+
+        prepared.append(message)
+
+    return prepared
+
+
+def normalize_tool_calls(message: dict) -> dict:
+    """توحيد رد Ollama حتى يفهمه core.py."""
+
+    result = dict(message)
+    calls = []
+
+    for original_call in result.get("tool_calls") or []:
+        call = dict(original_call)
+        function = dict(call.get("function") or {})
+
+        arguments = function.get("arguments", {})
+
+        if isinstance(arguments, dict):
+            function["arguments"] = json.dumps(
+                arguments,
+                ensure_ascii=False
+            )
+        elif not isinstance(arguments, str):
+            function["arguments"] = "{}"
+
+        call["id"] = call.get("id") or f"ollama_{uuid.uuid4().hex}"
+        call["function"] = function
+        calls.append(call)
+
+    result["tool_calls"] = calls
+
+    return result
+
+
+async def chat_completion(messages: list[dict], tools: list[dict]) -> dict:
+    url = f"{settings.ollama_base_url.rstrip('/')}/api/chat"
+
+    body = {
+        "model": settings.ollama_model,
+        "messages": prepare_messages(messages),
+        "tools": tools,
+        "stream": False,
+        "think": False,
+        "keep_alive": "10m",
+        "options": {
+            "temperature": 0.2,
+            "num_predict": 1500
+        }
+    }
+
+    timeout = httpx.Timeout(120.0, connect=10.0)
+
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            response = await client.post(url, json=body)
+
+        if response.status_code != 200:
+            raise LLMError(
+                f"ollama {response.status_code}: {response.text[:500]}"
+            )
+
+        data = response.json()
+        message = data.get("message")
+
+        if not isinstance(message, dict):
+            raise LLMError("Ollama returned an invalid response")
+
+        message = normalize_tool_calls(message)
+
+        return {
+            "message": message
+        }
+
+    except httpx.HTTPError as exc:
+        raise LLMError(f"Ollama connection error: {exc}") from exc
+    except (ValueError, KeyError) as exc:
+        raise LLMError(f"Invalid Ollama response: {exc}") from exc
