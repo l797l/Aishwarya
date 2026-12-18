@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useI18n } from '../../i18n/index.jsx'
 import { askAgent } from '../../services/agent.js'
 import { speak, stopSpeaking, Recognition } from './speech.js'
@@ -6,6 +7,7 @@ import { useFaceAnimation, createFaceState } from './useFaceAnimation.js'
 
 export function useAssistant() {
   const { lang, t } = useI18n()
+  const client = useQueryClient()
   const [msgs, setMsgs] = useState([{ k: 'greet' }])
   const [phase, setPhase] = useState('idle') // idle | listening | thinking | speaking
   const [inCall, setInCall] = useState(false)
@@ -43,6 +45,7 @@ export function useAssistant() {
       const { reply, audioUrl } = await askAgent({ lang: r.lang, text, sessionId: r.session, demoReply: r.t('demoReply') })
       if (run !== r.run) return
       setMsgs((m) => [...m, { text: reply }]); setCaption(reply)
+      client.invalidateQueries({ queryKey: ['overview'] })
       if (spoken) await say(reply, audioUrl)
       else r.call ? listen() : go('idle')
     } catch {

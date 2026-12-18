@@ -1,4 +1,3 @@
-// نقطة الربط الوحيدة مع الـ backend: بدّل محتوى كل دالة بـ fetch
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 export async function sendMessage(text) {

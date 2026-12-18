@@ -45,7 +45,7 @@ export default function AuthPage({ mode }) {
     const first = Object.keys(found)[0]
     if (first) { mood('concerned'); e.target.elements[first].focus(); return }
     setBusy(true)
-    try { await auth[mode](values) } catch { setFailed(true); setBusy(false); mood('concerned') }
+    try { await auth[mode](values) } catch (err) { setFailed(err.message === '401' ? 'eLogin' : err.message === '409' ? 'eExists' : err.message === '429' ? 'eLimit' : 'eServer'); setBusy(false); mood('concerned') }
   }
 
   return (
@@ -78,7 +78,7 @@ export default function AuthPage({ mode }) {
               {errors[name] && <small role="alert">{t(errors[name])}</small>}
             </label>
           ))}
-          {failed && <small role="alert">{t('eServer')}</small>}
+          {failed && <small role="alert">{t(failed)}</small>}
           <button className="bp" disabled={busy}>{busy ? '…' : t(mode)}</button>
           <p className="mut">
             {t(mode === 'login' ? 'noAcc' : 'hasAcc')}{' '}

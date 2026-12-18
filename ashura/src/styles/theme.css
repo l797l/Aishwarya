@@ -23,3 +23,4 @@ aside .msgs{max-height:none;min-height:0}aside .pane{min-height:0}
 aside .msgs{overflow-y:auto;overscroll-behavior:contain;padding-inline-end:6px;scrollbar-width:thin;scrollbar-color:var(--mut) transparent}
 .msgs>.m{flex-shrink:0;overflow-wrap:anywhere;white-space:pre-wrap;align-self:flex-start}.msgs>.m.u{align-self:flex-end}
 .down{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--g);color:#fff;box-shadow:0 4px 12px #0004}
+.bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}.bar i.hot{background:var(--red)}.big small{font-size:13px;font-weight:400}
