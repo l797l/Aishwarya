@@ -5,7 +5,7 @@ import { useAuth } from './AuthContext.jsx'
 import LanguageMenu from '../../i18n/LanguageMenu.jsx'
 import Logo from '../../components/Logo.jsx'
 import Face from '../assistant/Face.jsx'
-import { useFaceAnimation, createFaceState, MOODS } from '../assistant/useFaceAnimation.js'
+import { useFaceAnimation, createFaceState } from '../assistant/useFaceAnimation.js'
 
 const FIELDS = {
   login: [['email', 'email', 'email'], ['password', 'password', 'current-password']],
@@ -32,20 +32,20 @@ export default function AuthPage({ mode }) {
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
-  const face = useRef({ ...createFaceState(), keepMood: true }).current
+  const face = useRef({ ...createFaceState(), pose: 'happy' }).current
   useFaceAnimation(face)
   if (auth.user) return <Navigate to="/" replace />
 
-  const mood = (m, eye) => Object.assign(face.T, MOODS[m], eye !== undefined && { eye })
+  const mood = (pose) => { face.pose = pose }
 
   const submit = async (e) => {
     e.preventDefault()
     const found = validate(mode, values)
     setErrors(found); setFailed(false)
     const first = Object.keys(found)[0]
-    if (first) { mood('concerned'); e.target.elements[first].focus(); return }
-    setBusy(true)
-    try { await auth[mode](values) } catch (err) { setFailed(err.message === '401' ? 'eLogin' : err.message === '409' ? 'eExists' : err.message === '429' ? 'eLimit' : 'eServer'); setBusy(false); mood('concerned') }
+    if (first) { mood('nervous'); e.target.elements[first].focus(); return }
+    setBusy(true); mood('thinking')
+    try { await auth[mode](values) } catch (err) { setFailed(err.message === '401' ? 'eLogin' : err.message === '409' ? 'eExists' : err.message === '429' ? 'eLimit' : 'eServer'); setBusy(false); mood('sad') }
   }
 
   return (
@@ -70,10 +70,10 @@ export default function AuthPage({ mode }) {
                   name={name} autoComplete={complete} dir={type === 'text' ? 'auto' : 'ltr'}
                   type={type === 'password' && show ? 'text' : type}
                   value={values[name] ?? ''} aria-invalid={!!errors[name]}
-                  onFocus={() => mood('happy', type === 'password' && !show ? 0.1 : 1)}
+                  onFocus={() => mood(type === 'password' && !show ? 'shy' : 'happy')}
                   onChange={(e) => { setValues({ ...values, [name]: e.target.value }); setErrors({ ...errors, [name]: null }) }}
                 />
-                {type === 'password' && <button type="button" onClick={() => { setShow(!show); mood('happy', show ? 0.1 : 1) }}>{t(show ? 'hide' : 'show')}</button>}
+                {type === 'password' && <button type="button" onClick={() => { setShow(!show); mood(show ? 'shy' : 'happy') }}>{t(show ? 'hide' : 'show')}</button>}
               </span>
               {errors[name] && <small role="alert">{t(errors[name])}</small>}
             </label>

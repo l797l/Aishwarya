@@ -126,5 +126,6 @@ export default {
  "eLogin": "Wrong email or password",
  "eExists": "Email or phone already registered",
  "eLimit": "Too many attempts, try later",
- "eGateway": "Online payment isn't enabled yet"
+ "eGateway": "Online payment isn't enabled yet",
+ "eBusy": "The assistant is busy, try again in a few seconds"
 }

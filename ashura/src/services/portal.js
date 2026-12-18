@@ -4,6 +4,7 @@ import mock, { overview } from './mock.js'
 
 const wait = (v, ms = 700) => new Promise((r) => setTimeout(() => r(v), ms))
 
+// أي قسم ما يجي من السيرفر (undefined) ينملي من البيانات الافتراضية. null يعني ماكو بيانات فعلاً ويبقى null
 export async function getOverview(lang) {
   if (!API) return wait(overview(lang), 1400)
   const base = overview(lang)
@@ -22,4 +23,5 @@ export async function getOverview(lang) {
   }
 }
 
+// العمليات ما إلها بديل وهمي إلا بالوضع التجريبي (بدون VITE_API_URL)
 export const payBill = (billId) => (API ? post('/billing/pay', { billId }) : wait().then(() => { mock.bill.status = mock.invoices[0].status = 'paid' }))

@@ -1,3 +1,4 @@
+// بدون VITE_API_URL يشتغل المشروع بوضع تجريبي
 export const API = import.meta.env.VITE_API_URL
 
 export async function post(path, body) {

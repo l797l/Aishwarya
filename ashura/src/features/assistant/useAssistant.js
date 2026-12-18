@@ -20,6 +20,7 @@ export function useAssistant() {
   r.t = t; r.lang = lang
   useFaceAnimation(r, waveRef)
 
+  const flash = (pose) => { r.pose = pose; clearTimeout(r.flashT); r.flashT = setTimeout(() => { r.pose = null }, 3500) }
   const go = (p) => {
     r.thinking = p === 'thinking'; r.speaking = p === 'speaking'; r.listening = p === 'listening'
     setPhase(p)
@@ -45,12 +46,13 @@ export function useAssistant() {
       const { reply, audioUrl } = await askAgent({ lang: r.lang, text, sessionId: r.session, demoReply: r.t('demoReply') })
       if (run !== r.run) return
       setMsgs((m) => [...m, { text: reply }]); setCaption(reply)
-      client.invalidateQueries({ queryKey: ['overview'] })
+      client.invalidateQueries({ queryKey: ['overview'] }) // الـ agent ممكن غيّر بيانات الحساب
       if (spoken) await say(reply, audioUrl)
       else r.call ? listen() : go('idle')
-    } catch {
+    } catch (e) {
       if (run !== r.run) return
-      setNotice('eServer'); r.call ? endCall() : go('idle')
+      const busy = e.message === '503'
+      flash(busy ? 'nervous' : 'sad'); setNotice(busy ? 'eBusy' : 'eServer'); r.call ? endCall() : go('idle')
     }
   }
 

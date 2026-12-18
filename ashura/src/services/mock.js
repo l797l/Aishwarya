@@ -15,6 +15,7 @@ const data = {
   invoices: [{ id: 1, month: '2026-12', amount: 25000, status: 'unpaid' }],
   tickets: [{ id: 1, kind: 'ticket', title: 'Internet', status: 'open', date: '2026-12-14' }],
 }
+// يحاكي رد السيرفر، وتحذفه من تربط الـ backend
 export const overview = (lang) => structuredClone({
   ...data,
   faq: [1, 2, 3].map((n) => ({ q: DICTS[lang]['q_' + n], a: DICTS[lang]['a_' + n] })),
