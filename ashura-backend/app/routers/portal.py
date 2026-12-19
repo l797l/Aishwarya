@@ -7,6 +7,13 @@ from ..schemas import Lang, PayIn
 
 router = APIRouter(tags=["portal"])
 
+_HINTS = {"ar": ("arab", "عرب"), "en": ("engl",), "fr": ("fren", "fran"), "es": ("span", "espa"), "zh": ("chin", "中文")}
+
+
+def _in_lang(value, lang: str) -> bool:
+    v = (value or "").strip().lower()
+    return v[:2] == lang or any(h in v for h in _HINTS[lang])
+
 
 @router.get("/portal/overview")
 def overview(lang: Lang = "ar", customer: dict = Depends(security.current_customer)):
@@ -18,7 +25,7 @@ def overview(lang: Lang = "ar", customer: dict = Depends(security.current_custom
         use = {u["subscription_id"]: u for u in queries.usage(conn, cid)}
         tickets = queries.tickets(conn, cid, limit=5)
         outages = queries.outages(conn, address=customer["address"])
-        faq = queries.knowledge(conn, lang, limit=8)
+        faq = [k for k in queries.knowledge(conn, lang, limit=40) if _in_lang(k.get("language"), lang)][:8]  # بلغة الواجهة فقط
         plan_list = queries.plans(conn)
 
     main = next((s for s in subs if s["status"] == "active"), subs[0] if subs else None)
@@ -29,8 +36,9 @@ def overview(lang: Lang = "ar", customer: dict = Depends(security.current_custom
         [{"type": "invoice", "date": b["issue_date"]} for b in bills[:3]] + [{"type": "payment", "date": p["payment_date"][:10]} for p in pays],
         key=lambda x: x["date"], reverse=True)[:5]
     return {
-        "account": {"number": str(cid), "name": customer["full_name"], "phone": main["phone_number"] if main else customer["phone_number"]},
-        "plan": main and {"name": main["plan_name"], "dataLimitGb": main["data_limit_gb"], "minutes": main["call_minutes"],
+        "account": {"number": str(cid), "name": customer["full_name"], "phone": main["phone_number"] if main else customer["phone_number"],
+                    "address": customer["address"], "since": main["start_date"] if main else None},
+        "plan": main and {"id": main["plan_id"], "line": main["phone_number"], "startDate": main["start_date"], "name": main["plan_name"], "dataLimitGb": main["data_limit_gb"], "minutes": main["call_minutes"],
                           "sms": main["sms_limit"], "price": main["monthly_price"], "status": main["status"]},
         "bill": current and {"id": current["bill_id"], "amount": current["amount"], "currency": settings.currency,
                              "dueDate": current["due_date"], "status": current["status"]},

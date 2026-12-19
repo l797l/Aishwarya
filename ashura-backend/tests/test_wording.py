@@ -13,3 +13,9 @@ def test_no_abbreviations_per_language():
 def test_voice_is_vowelled_and_strip_works():
     v = w.clean("25000 IQD", "ar", voice_ar=True)
     assert "دِينَار" in v and w.strip_tashkeel(v) == "25000 دينار عراقي"
+
+
+def test_mixed_arabic_english_split():
+    parts = w.split_mixed("أهلاً Ali Abdulmahdi، هل تحتاج مساعدة؟")
+    assert parts == [("أهلاً ", "ar"), ("Ali Abdulmahdi", "en"), ("، هل تحتاج مساعدة؟", "ar")]
+    assert w.split_mixed("مرحبا بك") == [("مرحبا بك", "ar")]

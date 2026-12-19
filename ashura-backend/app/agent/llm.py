@@ -79,7 +79,7 @@ def normalize_tool_calls(message: dict) -> dict:
     return result
 
 
-async def chat_completion(messages: list[dict], tools: list[dict]) -> dict:
+async def chat_completion(messages: list[dict], tools: list[dict], num_predict: int = 300) -> dict:
     url = f"{settings.ollama_base_url.rstrip('/')}/api/chat"
 
     body = {
@@ -91,7 +91,7 @@ async def chat_completion(messages: list[dict], tools: list[dict]) -> dict:
         "keep_alive": "30m",
         "options": {
             "temperature": 0.2,
-            "num_predict": 300,  # الردود 1-3 جمل، فلا داعي لـ 1500
+            "num_predict": num_predict,  # الردود 1-3 جمل، فلا داعي لـ 1500
             "num_ctx": 4096
         }
     }

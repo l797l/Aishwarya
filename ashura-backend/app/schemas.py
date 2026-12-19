@@ -40,7 +40,8 @@ class ChatIn(BaseModel):
     lang: Lang = "ar"
     text: str = Field(min_length=1, max_length=1000)
     sessionId: str | None = None
-    voice: bool = False
+    voice: bool = False      # الرسالة منطوقة: رد محادثة قصير وطبيعي
+    tashkeel: bool = False   # اختياري: رد عربي مشكّل (للأصوات اللي تحتاجه فقط)
 
 
 class TtsIn(BaseModel):
