@@ -19,6 +19,7 @@ export default function Assistant({ t, tab, setTab, a, name, asideRef }) {
   }
   // ينزل وحده إذا المستخدم بآخر المحادثة أو هو اللي دز الرسالة
   useEffect(() => { if (stick.current || a.msgs.at(-1)?.user) toBottom() }, [a.msgs, busy])
+  useEffect(() => { if (tab === 'voice') a.warmUp() }, [tab, t('vl')])
   useEffect(() => { if (tab !== 'chat') return; if (a.inCall) a.endCall(); toBottom('auto') }, [tab])
   const submit = (e) => { e.preventDefault(); const v = text.trim(); if (v && !busy) { a.ask(v); setText('') } }
   const status = t(a.muted && a.phase === 'idle' ? 'muted' : STATUS[a.phase])

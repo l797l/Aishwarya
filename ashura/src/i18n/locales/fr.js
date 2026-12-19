@@ -127,5 +127,8 @@ export default {
  "eExists": "E-mail ou téléphone déjà utilisé",
  "eLimit": "Trop de tentatives, réessayez plus tard",
  "eGateway": "Paiement en ligne non activé",
- "eBusy": "L’assistant est occupé, réessayez dans quelques secondes"
+ "eBusy": "L’assistant est occupé, réessayez dans quelques secondes",
+ "p_price": "Prix mensuel",
+ "p_address": "Adresse",
+ "p_since": "Client depuis"
 }

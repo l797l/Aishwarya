@@ -1,4 +1,6 @@
+import asyncio
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,10 +9,18 @@ from sqlalchemy import text
 
 from .config import settings
 from .db import engine
+from .agent import llm
 from .routers import agent, auth, portal
 
 logging.basicConfig(level=logging.INFO)
-app = FastAPI(title="Ashura Telecom API", docs_url="/docs" if not settings.cookie_secure else None, redoc_url=None)
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    warm = asyncio.create_task(llm.warm_up())
+    yield
+    warm.cancel()
+
+
+app = FastAPI(title="Ashura Telecom API", lifespan=lifespan, docs_url="/docs" if not settings.cookie_secure else None, redoc_url=None)
 app.add_middleware(CORSMiddleware, allow_origins=settings.origins, allow_credentials=True,
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 for r in (auth.router, portal.router, agent.router):

@@ -1,4 +1,3 @@
--- مستخدم للتطبيق بأقل صلاحيات (بدل root). بدّل كلمة المرور قبل التشغيل
 CREATE USER IF NOT EXISTS 'ashura_app'@'localhost' IDENTIFIED BY 'CHANGE_ME';
 GRANT SELECT ON ashura_telecom_db.* TO 'ashura_app'@'localhost';
 GRANT INSERT, UPDATE ON ashura_telecom_db.customers TO 'ashura_app'@'localhost';

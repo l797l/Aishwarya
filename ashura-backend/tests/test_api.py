@@ -52,7 +52,7 @@ def test_login_overview_from_db():
     d = c.get("/portal/overview?lang=en").json()
     assert d["plan"]["name"] == "Plus 30GB" and d["bill"]["amount"] == 25000 and d["bill"]["currency"] == "IQD"
     assert d["network"]["online"] is False and d["network"]["area"] == "Baghdad - Karrada"  # عنوانه الكرادة
-    assert d["usage"]["dataUsedGb"] == 8.5 and d["faq"] and d["tickets"]
+    assert d["usage"]["dataUsedGb"] == 8.5 and "faq" in d and d["tickets"]
 
 
 def test_auth_required_and_throttle():

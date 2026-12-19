@@ -40,12 +40,17 @@ class ChatIn(BaseModel):
     lang: Lang = "ar"
     text: str = Field(min_length=1, max_length=1000)
     sessionId: str | None = None
+    voice: bool = False
 
 
 class TtsIn(BaseModel):
     lang: str = "ar-IQ"
     text: str = Field(min_length=1, max_length=600)
     gender: str = "female"
+
+
+class DiacIn(BaseModel):
+    text: str = Field(min_length=1, max_length=600)
 
 
 class PayIn(BaseModel):

@@ -1,27 +1,22 @@
-
 import { API, get, post } from './http.js'
 import mock, { overview } from './mock.js'
 
-const wait = (v, ms = 700) => new Promise((r) => setTimeout(() => r(v), ms))
+const wait = (v, ms = 400) => new Promise((r) => setTimeout(() => r(v), ms))
 
-// أي قسم ما يجي من السيرفر (undefined) ينملي من البيانات الافتراضية. null يعني ماكو بيانات فعلاً ويبقى null
+// VITE_MOCK_FALLBACK=1 يرجّع البيانات الوهمية إذا الـ backend ما اشتغل (للعرض فقط). بدونه الخطأ يطلع بشاشة مع زر إعادة المحاولة
+const MOCK_FALLBACK = import.meta.env.VITE_MOCK_FALLBACK === '1'
+
 export async function getOverview(lang) {
-  if (!API) return wait(overview(lang), 1400)
-  const base = overview(lang)
+  if (!API) return wait(overview(lang))
   try {
-    const data = await get('/portal/overview?lang=' + lang)
-    let isFallback = false
-    for (const key of Object.keys(base)) {
-      const value = data?.[key]
-      if (value === undefined) { data[key] = base[key]; isFallback = true }
-      else if (value && !Array.isArray(value)) data[key] = { ...base[key], ...value }
-    }
-    return { ...data, isFallback }
+    // 20 ثانية: لما Ollama يشتغل يستهلك المعالج والسيرفر يبطّئ، و8 ثواني كانت تقطع الطلب
+    return { ...(await get('/portal/overview?lang=' + lang, 20000)), isFallback: false }
   } catch (e) {
-    if (e.message === '401') throw e
-    return { ...base, isFallback: true }
+    if (e.message === '401' || !MOCK_FALLBACK) throw e
+    console.warn('overview failed, showing mock data', e)
+    return { ...overview(lang), isFallback: true }
   }
 }
 
 // العمليات ما إلها بديل وهمي إلا بالوضع التجريبي (بدون VITE_API_URL)
-export const payBill = (billId) => (API ? post('/billing/pay', { billId }) : wait().then(() => { mock.bill.status = mock.invoices[0].status = 'paid' }))
+export const payBill = (billId) => (API ? post('/billing/pay', { billId }) : wait(null, 700).then(() => { mock.bill.status = mock.invoices[0].status = 'paid' }))

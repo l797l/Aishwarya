@@ -19,6 +19,7 @@ def overview(lang: Lang = "ar", customer: dict = Depends(security.current_custom
         tickets = queries.tickets(conn, cid, limit=5)
         outages = queries.outages(conn, address=customer["address"])
         faq = queries.knowledge(conn, lang, limit=8)
+        plan_list = queries.plans(conn)
 
     main = next((s for s in subs if s["status"] == "active"), subs[0] if subs else None)
     u = use.get(main["subscription_id"]) if main else None
@@ -41,6 +42,8 @@ def overview(lang: Lang = "ar", customer: dict = Depends(security.current_custom
         "invoices": [{"id": b["bill_id"], "month": b["issue_date"][:7], "amount": b["amount"], "status": b["status"]} for b in bills],
         "tickets": [{"id": t["id"], "kind": t["kind"], "title": t["title"], "status": t["status"], "date": t["created_at"][:10]} for t in tickets],
         "faq": [{"q": k["question"], "a": k["answer"]} for k in faq],
+        "plans": [{"id": p["plan_id"], "name": p["plan_name"], "dataLimitGb": p["data_limit_gb"], "minutes": p["call_minutes"],
+                   "sms": p["sms_limit"], "price": p["monthly_price"]} for p in plan_list],
     }
 
 

@@ -10,4 +10,6 @@ import App from './App.jsx'
 import './styles/portal.css'
 import './styles/auth.css'
 import './styles/theme.css'
-createRoot(document.getElementById('root')).render(<StrictMode><QueryClientProvider client={new QueryClient()}><App /><Toaster position="bottom-center" richColors /></QueryClientProvider></StrictMode>)
+// staleTime: ما نعيد جلب البيانات كل مرة يرجع المستخدم للتبويب. retry:1 حتى الخطأ يبين بسرعة
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: false, retry: 1 } } })
+createRoot(document.getElementById('root')).render(<StrictMode><QueryClientProvider client={queryClient}><App /><Toaster position="bottom-center" richColors /></QueryClientProvider></StrictMode>)

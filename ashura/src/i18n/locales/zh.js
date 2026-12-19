@@ -127,5 +127,8 @@ export default {
  "eExists": "邮箱或手机号已注册",
  "eLimit": "尝试次数过多，请稍后再试",
  "eGateway": "在线支付暂未开通",
- "eBusy": "助手正忙，请几秒后重试"
+ "eBusy": "助手正忙，请几秒后重试",
+ "p_price": "月费",
+ "p_address": "地址",
+ "p_since": "订阅日期"
 }

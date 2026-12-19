@@ -6,6 +6,7 @@ import { getOverview } from '../../services/portal.js'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import Skeleton from 'react-loading-skeleton'
 import { LogOut, Moon, Sun } from 'lucide-react'
+import { initials } from '../../utils.js'
 import Logo from '../../components/Logo.jsx'
 import PortalSkeleton from './PortalSkeleton.jsx'
 import Views from './Views.jsx'
@@ -36,7 +37,7 @@ export default function PortalPage() {
         <nav>{['n1','n2','n3','n4'].map((k, i) => (
           <button key={k} className={view === i ? 'on' : ''} onClick={() => { setView(i); scrollTo({ top: 0, behavior: 'smooth' }) }}>{t(k)}</button>
         ))}</nav>
-        <div className="hr"><LanguageMenu /><button className="pill" aria-label={t('theme')} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}</button><button className="pill" onClick={logout} aria-label={t('logout')}><LogOut size={16} /></button></div>
+        <div className="hr">{user && <span className="chip" title={user.email}><span className="ini">{initials(user.name)}</span><span>{user.name}</span></span>}<LanguageMenu /><button className="pill" aria-label={t('theme')} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}</button><button className="pill" onClick={logout} aria-label={t('logout')}><LogOut size={16} /></button></div>
       </header>
       <main>
         <div className="top">
@@ -46,7 +47,7 @@ export default function PortalPage() {
         <div className="grid">
           <div className="col">
           {data?.isFallback && <div className="notice wide" role="status">{t('fallback')} <button onClick={() => refetch()}>{t('retry')}</button></div>}
-          {data ? <Views t={t} lang={lang} data={data} view={view} go={setView} openAssistant={openAssistant} />
+          {data ? <Views user={user} t={t} lang={lang} data={data} view={view} go={setView} openAssistant={openAssistant} />
             : isError ? <section className="card"><p>{t('eServer')}</p><button className="bp" onClick={() => refetch()}>{t('retry')}</button></section>
             : <PortalSkeleton label={t('loading')} />}
           </div>

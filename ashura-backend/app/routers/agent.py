@@ -19,7 +19,8 @@ async def chat(body: ChatIn, customer: dict = Depends(security.current_customer)
     security.chat_limiter.check(key)
     security.chat_limiter.hit(key)
     try:
-        return {"reply": await core.run(customer, body.lang, body.text.strip())}
+        reply, changed = await core.run(customer, body.lang, body.text.strip())
+        return {"reply": reply, "changed": changed}
     except llm.LLMError as e:
         log.error("LLM failure: %s", e)
         raise HTTPException(502, "Assistant unavailable")

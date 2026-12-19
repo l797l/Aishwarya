@@ -12,8 +12,8 @@ export async function post(path, body) {
   return res.status === 204 ? null : res.json()
 }
 
-export async function get(path) {
-  const res = await fetch(API + path, { credentials: 'include', signal: AbortSignal.timeout(8000) })
+export async function get(path, timeoutMs = 8000) {
+  const res = await fetch(API + path, { credentials: 'include', signal: AbortSignal.timeout(timeoutMs) })
   if (!res.ok) return fail(res, path)
   return res.json()
 }
